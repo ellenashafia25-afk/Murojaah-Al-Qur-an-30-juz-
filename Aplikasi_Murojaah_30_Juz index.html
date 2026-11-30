@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Murojaah Al-Qur'an 30 Juz (Siklus 2 Pekan)</title>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #0f766e;
+    --primary-light: #ccfbf1;
+    --primary-dark: #115e59;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --green-border: #86efac;
+    --yellow: #ca8a04;
+    --yellow-bg: #fef9c3;
+    --yellow-border: #fde047;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --red-border: #fca5a5;
+    --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f766e 0%, #065f46 100%);
+    color: #ffffff;
+    padding: 24px 16px 28px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(6, 95, 70, 0.2);
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  header p {
+    font-size: 0.9rem;
+    opacity: 0.92;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: -18px auto 0;
+    padding: 0 16px;
+  }
+
+  /* Control & Cycle Settings Bar */
+  .settings-bar {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .setting-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .setting-group label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .setting-group input[type="date"] {
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: #f8fafc;
+    cursor: pointer;
+  }
+
+  .cycle-range-badge {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .backup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+  }
+
+  .btn-export {
+    background: #0f766e;
+    color: #ffffff;
+  }
+  .btn-export:hover {
+    background: #115e59;
+  }
+
+  .btn-import {
+    background: #f0fdf4;
+    color: #15803d;
+    border-color: #86efac;
+  }
+  .btn-import:hover {
+    background: #dcfce7;
+  }
+
+  .btn-reset {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+  }
+  .btn-reset:hover {
+    background: #ffe4e6;
+  }
+
+  /* Summary KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .kpi-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .kpi-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .kpi-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .kpi-green .kpi-value { color: var(--green); }
+  .kpi-yellow .kpi-value { color: var(--yellow); }
+  .kpi-red .kpi-value { color: var(--red); }
+
+  /* Tabs Navigation */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .tab-btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+  }
+
+  /* Filters Bar */
+  .filter-bar {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .filter-group span {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  select.filter-select {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    font-size: 0.85rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .legend-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .pill-green { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .pill-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow-border); }
+  .pill-red { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+  /* Session Cards Grid */
+  .session-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+
+  .session-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .session-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .session-card.status-selesai {
+    border-color: var(--green-border);
+    background: linear-gradient(to bottom right, #ffffff, #f0fdf4);
+  }
+
+  .session-card.status-tertunda {
+    border-color: var(--yellow-border);
+    background: linear-gradient(to bottom right, #ffffff, #fefce8);
+  }
+
+  .session-card.status-belum {
+    border-color: var(--red-border);
+    background: linear-gradient(to bottom right, #ffffff, #fef2f2);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .session-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  .cat-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  .cat-1 {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+
+  .cat-2 {
+    background: #f3e8ff;
+    color: #7e22ce;
+  }
+
+  .card-date-time {
+    margin-top: 6px;
+  }
+
+  .card-day {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .card-subdate {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .card-target {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .target-juz {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 2px;
+  }
+
+  .target-pages {
+    font-size: 0.83rem;
+    color: var(--muted);
+  }
+
+  .status-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .status-btn {
+    padding: 7px 4px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    transition: all 0.15s ease;
+  }
+
+  .status-btn.active-selesai {
+    background: var(--green);
+    color: #ffffff;
+    border-color: var(--green);
+  }
+
+  .status-btn.active-tertunda {
+    background: var(--yellow);
+    color: #ffffff;
+    border-color: var(--yellow);
+  }
+
+  .status-btn.active-belum {
+    background: var(--red);
+    color: #ffffff;
+    border-color: var(--red);
+  }
+
+  /* Rekap 30 Juz Table */
+  .table-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  th, td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    min-width: 110px;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .badge-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  /* Cylinder Charts Section */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  .chart-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .chart-card h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .chart-card p {
+    font-size: 0.83rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .cylinder-stage {
+    height: 250px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    padding: 24px 12px 12px;
+    background: linear-gradient(to bottom, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 12px;
+    border-bottom: 3px solid #cbd5e1;
+    position: relative;
+  }
+
+  .cylinder-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 76px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .cylinder-val {
+    font-size: 0.82rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  /* 3D Cylinder CSS */
+  .cylinder-body {
+    width: 54px;
+    min-height: 14px;
+    position: relative;
+    border-radius: 0 0 27px 27px / 0 0 10px 10px;
+    transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: inset -8px 0 14px rgba(0,0,0,0.16), inset 6px 0 10px rgba(255,255,255,0.35), 0 6px 10px rgba(0,0,0,0.1);
+  }
+
+  .cylinder-body::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 0;
+    width: 100%;
+    height: 18px;
+    border-radius: 50%;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);
+  }
+
+  .cyl-green {
+    background: linear-gradient(90deg, #15803d, #22c55e 45%, #166534);
+  }
+  .cyl-green::before {
+    background: #4ade80;
+  }
+
+  .cyl-yellow {
+    background: linear-gradient(90deg, #b45309, #eab308 45%, #854d0e);
+  }
+  .cyl-yellow::before {
+    background: #facc15;
+  }
+
+  .cyl-red {
+    background: linear-gradient(90deg, #b91c1c, #ef4444 45%, #991b1b);
+  }
+  .cyl-red::before {
+    background: #f87171;
+  }
+
+  .cylinder-label {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1e293b;
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 999;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.25rem; }
+    .settings-bar { flex-direction: column; align-items: stretch; }
+    .backup-actions { justify-content: space-between; }
+    .btn { flex: 1; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Rekap Murojaah Al-Qur'an 30 Juz</h1>
+  <p>Target Khatam 2 Pekan (28 Sesi • 600 Halaman • Standar Mushaf 20 Halaman/Juz)</p>
+</header>
+
+<div class="container">
+  <!-- Settings & Backup/Restore Bar -->
+  <div class="settings-bar">
+    <div class="setting-group">
+      <label for="startDateInput">Mulai Siklus:</label>
+      <input type="date" id="startDateInput">
+      <span class="cycle-range-badge" id="cycleRangeLabel">Memuat tanggal...</span>
+    </div>
+
+    <div class="backup-actions">
+      <button class="btn btn-export" onclick="exportData()" title="Simpan cadangan data ke file JSON">
+        ⬇️ Ekspor Backup
+      </button>
+      <button class="btn btn-import" onclick="document.getElementById('importFileInput').click()" title="Muat data dari file JSON">
+        ⬆️ Impor Backup
+      </button>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-reset" onclick="resetAllData()" title="Kembalikan semua status ke Belum Dibaca">
+        🔄 Reset Siklus
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Summary -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-green">
+      <span class="kpi-title">Selesai Dibaca</span>
+      <span class="kpi-value" id="kpiSelesaiHal">0 Hal</span>
+      <span class="kpi-sub" id="kpiSelesaiSub">0 dari 28 sesi (0.0%)</span>
+    </div>
+    <div class="kpi-card kpi-yellow">
+      <span class="kpi-title">Tertunda</span>
+      <span class="kpi-value" id="kpiTertundaHal">0 Hal</span>
+      <span class="kpi-sub" id="kpiTertundaSub">0 sesi perlu dituntaskan</span>
+    </div>
+    <div class="kpi-card kpi-red">
+      <span class="kpi-title">Belum Dibaca</span>
+      <span class="kpi-value" id="kpiBelumHal">600 Hal</span>
+      <span class="kpi-sub" id="kpiBelumSub">28 sesi tersisa</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-title">Setara Capaian Juz</span>
+      <span class="kpi-value" id="kpiJuzSetara">0.0 Juz</span>
+      <span class="kpi-sub" id="kpiJuzKhatam">0 Juz tuntas penuh (20 hal)</span>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('jadwal', this)">📅 Jadwal 2 Pekan (28 Sesi)</button>
+    <button class="tab-btn" onclick="switchTab('rekap', this)">📖 Rekap 30 Juz</button>
+    <button class="tab-btn" onclick="switchTab('laporan', this)">📊 Laporan Diagram Tabung</button>
+  </div>
+
+  <!-- TAB 1: JADWAL 2 PEKAN -->
+  <div id="tab-jadwal" class="tab-content active">
+    <div class="filter-bar">
+      <div class="filter-group">
+        <span>Filter:</span>
+        <select id="filterPekan" class="filter-select" onchange="renderSessions()">
+          <option value="all">Semua Pekan (Pekan 1 & 2)</option>
+          <option value="1">Pekan 1 (Hari 1–7)</option>
+          <option value="2">Pekan 2 (Hari 8–14)</option>
+        </select>
+        <select id="filterKategori" class="filter-select" onchange="renderSessions()">
+          <option value="all">Semua Kelompok Juz</option>
+          <option value="Juz 1–15">Juz 1–15 (Ashar & Shubuh)</option>
+          <option value="Juz 16–30">Juz 16–30 (Dhuhur & Maghrib)</option>
+        </select>
+        <select id="filterStatus" class="filter-select" onchange="renderSessions()">
+          <option value="all">Semua Status</option>
+          <option value="Selesai">Hijau: Selesai</option>
+          <option value="Tertunda">Kuning: Tertunda</option>
+          <option value="Belum">Merah: Belum Dibaca</option>
+        </select>
+      </div>
+      <div class="legend-pills">
+        <span class="pill pill-green">Hijau: Selesai</span>
+        <span class="pill pill-yellow">Kuning: Tertunda</span>
+        <span class="pill pill-red">Merah: Belum Dibaca</span>
+      </div>
+    </div>
+
+    <div class="session-grid" id="sessionGrid"></div>
+  </div>
+
+  <!-- TAB 2: REKAP 30 JUZ -->
+  <div id="tab-rekap" class="tab-content">
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Juz</th>
+            <th>Rentang Surah</th>
+            <th>Halaman Mushaf</th>
+            <th>Progres Halaman</th>
+            <th>Visual</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="rekapTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: LAPORAN DIAGRAM TABUNG -->
+  <div id="tab-laporan" class="tab-content">
+    <div class="charts-grid">
+      <!-- Chart 1: Overall Progress Cylinder -->
+      <div class="chart-card">
+        <h3>Diagram Tabung Capaian Total (600 Halaman)</h3>
+        <p>Perbandingan halaman selesai, tertunda, dan belum dibaca secara keseluruhan.</p>
+        <div class="cylinder-stage">
+          <div class="cylinder-col">
+            <div class="cylinder-val" style="color: var(--green)" id="cylTotalSelesaiVal">0 Hal<br>(0%)</div>
+            <div class="cylinder-body cyl-green" id="cylTotalSelesaiBar" style="height: 14px;"></div>
+            <div class="cylinder-label">Selesai</div>
+          </div>
+          <div class="cylinder-col">
+            <div class="cylinder-val" style="color: var(--yellow)" id="cylTotalTertundaVal">0 Hal<br>(0%)</div>
+            <div class="cylinder-body cyl-yellow" id="cylTotalTertundaBar" style="height: 14px;"></div>
+            <div class="cylinder-label">Tertunda</div>
+          </div>
+          <div class="cylinder-col">
+            <div class="cylinder-val" style="color: var(--red)" id="cylTotalBelumVal">600 Hal<br>(100%)</div>
+            <div class="cylinder-body cyl-red" id="cylTotalBelumBar" style="height: 165px;"></div>
+            <div class="cylinder-label">Belum</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 2: Group Comparison Cylinder -->
+      <div class="chart-card">
+        <h3>Diagram Tabung Per Kelompok Juz (Selesai)</h3>
+        <p>Perbandingan halaman selesai antara kelompok Juz 1–15 dan Juz 16–30 (masing-masing 300 hal).</p>
+        <div class="cylinder-stage">
+          <div class="cylinder-col">
+            <div class="cylinder-val" style="color: var(--green)" id="cylGrp1Val">0 / 300<br>(0%)</div>
+            <div class="cylinder-body cyl-green" id="cylGrp1Bar" style="height: 14px;"></div>
+            <div class="cylinder-label">Juz 1–15</div>
+          </div>
+          <div class="cylinder-col">
+            <div class="cylinder-val" style="color: var(--green)" id="cylGrp2Val">0 / 300<br>(0%)</div>
+            <div class="cylinder-body cyl-green" id="cylGrp2Bar" style="height: 14px;"></div>
+            <div class="cylinder-label">Juz 16–30</div>
+          </div>
+          <div class="cylinder-col">
+            <div class="cylinder-val" style="color: var(--yellow)" id="cylPekan1Val">0 / 300<br>(0%)</div>
+            <div class="cylinder-body cyl-yellow" id="cylPekan1Bar" style="height: 14px;"></div>
+            <div class="cylinder-label">Pekan 1</div>
+          </div>
+          <div class="cylinder-col">
+            <div class="cylinder-val" style="color: var(--yellow)" id="cylPekan2Val">0 / 300<br>(0%)</div>
+            <div class="cylinder-body cyl-yellow" id="cylPekan2Bar" style="height: 14px;"></div>
+            <div class="cylinder-label">Pekan 2</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Kategori Laporan</th>
+            <th>Target Halaman</th>
+            <th>Selesai (Hijau)</th>
+            <th>Tertunda (Kuning)</th>
+            <th>Belum Dibaca (Merah)</th>
+            <th>Persentase Selesai</th>
+          </tr>
+        </thead>
+        <tbody id="laporanTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Notifikasi</div>
+
+<script>
+  const STORAGE_KEY = "murojaah_30juz_2pekan_v3";
+
+  const JUZ_INFO = [
+    { juz: 1, surah: "Al-Fatihah 1 – Al-Baqarah 141" },
+    { juz: 2, surah: "Al-Baqarah 142 – Al-Baqarah 252" },
+    { juz: 3, surah: "Al-Baqarah 253 – Ali 'Imran 92" },
+    { juz: 4, surah: "Ali 'Imran 93 – An-Nisa' 23" },
+    { juz: 5, surah: "An-Nisa' 24 – An-Nisa' 147" },
+    { juz: 6, surah: "An-Nisa' 148 – Al-Ma'idah 81" },
+    { juz: 7, surah: "Al-Ma'idah 82 – Al-An'am 110" },
+    { juz: 8, surah: "Al-An'am 111 – Al-A'raf 87" },
+    { juz: 9, surah: "Al-A'raf 88 – Al-Anfal 40" },
+    { juz: 10, surah: "Al-Anfal 41 – At-Taubah 92" },
+    { juz: 11, surah: "At-Taubah 93 – Hud 5" },
+    { juz: 12, surah: "Hud 6 – Yusuf 52" },
+    { juz: 13, surah: "Yusuf 53 – Ibrahim 52" },
+    { juz: 14, surah: "Al-Hijr 1 – An-Nahl 128" },
+    { juz: 15, surah: "Al-Isra' 1 – Al-Kahfi 74" },
+    { juz: 16, surah: "Al-Kahfi 75 – Ta-Ha 135" },
+    { juz: 17, surah: "Al-Anbiya' 1 – Al-Hajj 78" },
+    { juz: 18, surah: "Al-Mu'minun 1 – Al-Furqan 20" },
+    { juz: 19, surah: "Al-Furqan 21 – An-Naml 55" },
+    { juz: 20, surah: "An-Naml 56 – Al-'Ankabut 45" },
+    { juz: 21, surah: "Al-'Ankabut 46 – Al-Ahzab 30" },
+    { juz: 22, surah: "Al-Ahzab 31 – Ya-Sin 27" },
+    { juz: 23, surah: "Ya-Sin 28 – Az-Zumar 31" },
+    { juz: 24, surah: "Az-Zumar 32 – Fussilat 46" },
+    { juz: 25, surah: "Fussilat 47 – Al-Jasiyah 37" },
+    { juz: 26, surah: "Al-Ahqaf 1 – Az-Zariyat 30" },
+    { juz: 27, surah: "Az-Zariyat 31 – Al-Hadid 29" },
+    { juz: 28, surah: "Al-Mujadilah 1 – At-Tahrim 12" },
+    { juz: 29, surah: "Al-Mulk 1 – Al-Mursalat 50" },
+    { juz: 30, surah: "An-Naba' 1 – An-Nas 6" }
+  ];
+
+  function buildScheduleDefinition() {
+    const daysPlan = [
+      { dayOffset: 0, pekan: 1, slots: [{ waktu: "Dhuhur", kat: "Juz 16–30" }, { waktu: "Ashar", kat: "Juz 1–15" }] },
+      { dayOffset: 1, pekan: 1, slots: [{ waktu: "Dhuhur", kat: "Juz 16–30" }, { waktu: "Ashar", kat: "Juz 1–15" }] },
+      { dayOffset: 2, pekan: 1, slots: [{ waktu: "Dhuhur", kat: "Juz 16–30" }, { waktu: "Ashar", kat: "Juz 1–15" }] },
+      { dayOffset: 3, pekan: 1, slots: [{ waktu: "Shubuh", kat: "Juz 1–15" }, { waktu: "Maghrib", kat: "Juz 16–30" }] },
+      { dayOffset: 4, pekan: 1, slots: [{ waktu: "Shubuh", kat: "Juz 1–15" }, { waktu: "Maghrib", kat: "Juz 16–30" }] },
+      { dayOffset: 5, pekan: 1, slots: [{ waktu: "Shubuh", kat: "Juz 1–15" }, { waktu: "Maghrib", kat: "Juz 16–30" }] },
+      { dayOffset: 6, pekan: 1, slots: [{ waktu: "Shubuh", kat: "Juz 1–15" }, { waktu: "Maghrib", kat: "Juz 16–30" }] },
+      { dayOffset: 7, pekan: 2, slots: [{ waktu: "Dhuhur", kat: "Juz 16–30" }, { waktu: "Ashar", kat: "Juz 1–15" }] },
+      { dayOffset: 8, pekan: 2, slots: [{ waktu: "Dhuhur", kat: "Juz 16–30" }, { waktu: "Ashar", kat: "Juz 1–15" }] },
+      { dayOffset: 9, pekan: 2, slots: [{ waktu: "Dhuhur", kat: "Juz 16–30" }, { waktu: "Ashar", kat: "Juz 1–15" }] },
+      { dayOffset: 10, pekan: 2, slots: [{ waktu: "Shubuh", kat: "Juz 1–15" }, { waktu: "Maghrib", kat: "Juz 16–30" }] },
+      { dayOffset: 11, pekan: 2, slots: [{ waktu: "Shubuh", kat: "Juz 1–15" }, { waktu: "Maghrib", kat: "Juz 16–30" }] },
+      { dayOffset: 12, pekan: 2, slots: [{ waktu: "Shubuh", kat: "Juz 1–15" }, { waktu: "Maghrib", kat: "Juz 16–30" }] },
+      { dayOffset: 13, pekan: 2, slots: [{ waktu: "Shubuh", kat: "Juz 1–15" }, { waktu: "Maghrib", kat: "Juz 16–30" }] }
+    ];
+
+    const sessions = [];
+    let idCounter = 1;
+    let grp1Idx = 0;
+    let grp2Idx = 0;
+
+    daysPlan.forEach(d => {
+      d.slots.forEach(s => {
+        let startPage, endPage, pagesCount;
+        if (s.kat === "Juz 1–15") {
+          pagesCount = grp1Idx < 12 ? 22 : 18;
+          startPage = 1 + (grp1Idx < 12 ? grp1Idx * 22 : 12 * 22 + (grp1Idx - 12) * 18);
+          endPage = startPage + pagesCount - 1;
+          grp1Idx++;
+        } else {
+          pagesCount = grp2Idx < 12 ? 22 : 18;
+          startPage = 301 + (grp2Idx < 12 ? grp2Idx * 22 : 12 * 22 + (grp2Idx - 12) * 18);
+          endPage = startPage + pagesCount - 1;
+          grp2Idx++;
+        }
+
+        const startJuz = Math.floor((startPage - 1) / 20) + 1;
+        const startJuzPage = ((startPage - 1) % 20) + 1;
+        const endJuz = Math.floor((endPage - 1) / 20) + 1;
+        const endJuzPage = ((endPage - 1) % 20) + 1;
+
+        const targetText = startJuz === endJuz
+          ? `Juz ${startJuz} (Hal. ${startJuzPage}–${endJuzPage})`
+          : `Juz ${startJuz} (Hal. ${startJuzPage}) – Juz ${endJuz} (Hal. ${endJuzPage})`;
+
+        sessions.push({
+          id: idCounter++,
+          dayOffset: d.dayOffset,
+          pekan: d.pekan,
+          waktu: s.waktu,
+          kategori: s.kat,
+          startPage,
+          endPage,
+          pagesCount,
+          targetText
+        });
+      });
+    });
+
+    return sessions;
+  }
+
+  const SESSIONS = buildScheduleDefinition();
+
+  function getNextTuesdayISO() {
+    const now = new Date();
+    const day = now.getDay(); // 0=Sun, 2=Tue
+    const diff = (2 - day + 7) % 7;
+    const nextTue = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff);
+    const yyyy = nextTue.getFullYear();
+    const mm = String(nextTue.getMonth() + 1).padStart(2, "0");
+    const dd = String(nextTue.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  let appState = {
+    startDate: getNextTuesdayISO(),
+    statuses: {}
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (parsed.startDate) appState.startDate = parsed.startDate;
+          if (parsed.statuses && typeof parsed.statuses === "object") {
+            appState.statuses = parsed.statuses;
+          }
+        }
+      }
+    } catch (e) {
+      console.error("Gagal memuat state:", e);
+    }
+    SESSIONS.forEach(s => {
+      if (!["Selesai", "Tertunda", "Belum"].includes(appState.statuses[s.id])) {
+        appState.statuses[s.id] = "Belum";
+      }
+    });
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch (e) {
+      console.error("Gagal menyimpan state:", e);
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+  }
+
+  function parseLocalDate(isoStr) {
+    const [y, m, d] = isoStr.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
+  function formatIndoDate(dateObj) {
+    const days = ["Ahad", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    return `${days[dateObj.getDay()]}, ${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+  }
+
+  function updateDateHeader() {
+    const input = document.getElementById("startDateInput");
+    input.value = appState.startDate;
+    const startObj = parseLocalDate(appState.startDate);
+    const endObj = new Date(startObj.getFullYear(), startObj.getMonth(), startObj.getDate() + 13);
+    document.getElementById("cycleRangeLabel").textContent =
+      `Periode: ${formatIndoDate(startObj)} – ${formatIndoDate(endObj)}`;
+  }
+
+  document.getElementById("startDateInput").addEventListener("change", (e) => {
+    if (e.target.value) {
+      appState.startDate = e.target.value;
+      saveState();
+      updateDateHeader();
+      renderSessions();
+      showToast("Tanggal mulai siklus berhasil diperbarui");
+    }
+  });
+
+  function setSessionStatus(id, status) {
+    appState.statuses[id] = status;
+    saveState();
+    renderAll();
+  }
+
+  function renderSessions() {
+    const grid = document.getElementById("sessionGrid");
+    const fPekan = document.getElementById("filterPekan").value;
+    const fKat = document.getElementById("filterKategori").value;
+    const fStatus = document.getElementById("filterStatus").value;
+    const baseDate = parseLocalDate(appState.startDate);
+
+    grid.innerHTML = "";
+
+    const filtered = SESSIONS.filter(s => {
+      const st = appState.statuses[s.id] || "Belum";
+      if (fPekan !== "all" && String(s.pekan) !== fPekan) return false;
+      if (fKat !== "all" && s.kategori !== fKat) return false;
+      if (fStatus !== "all" && st !== fStatus) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 32px; background:#fff; border-radius:14px; color:#64748b;">Tidak ada sesi yang sesuai dengan filter pilihan Anda.</div>`;
+      return;
+    }
+
+    filtered.forEach(s => {
+      const st = appState.statuses[s.id] || "Belum";
+      const sessionDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + s.dayOffset);
+      const dateStr = formatIndoDate(sessionDate);
+      const statusClass = st === "Selesai" ? "status-selesai" : st === "Tertunda" ? "status-tertunda" : "status-belum";
+      const catClass = s.kategori === "Juz 1–15" ? "cat-1" : "cat-2";
+
+      const card = document.createElement("div");
+      card.className = `session-card ${statusClass}`;
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="session-badge">Sesi #${s.id} • Pekan ${s.pekan} (Hari ${s.dayOffset + 1})</span>
+            <span class="cat-badge ${catClass}">${s.kategori}</span>
+          </div>
+          <div class="card-date-time">
+            <div class="card-day">${s.waktu}</div>
+            <div class="card-subdate">${dateStr}</div>
+          </div>
+        </div>
+
+        <div class="card-target">
+          <div class="target-juz">${s.targetText}</div>
+          <div class="target-pages">Mushaf Hal. ${s.startPage}–${s.endPage} (${s.pagesCount} Halaman)</div>
+        </div>
+
+        <div class="status-controls">
+          <button class="status-btn ${st === 'Selesai' ? 'active-selesai' : ''}" onclick="setSessionStatus(${s.id}, 'Selesai')">✓ Selesai</button>
+          <button class="status-btn ${st === 'Tertunda' ? 'active-tertunda' : ''}" onclick="setSessionStatus(${s.id}, 'Tertunda')">⏳ Tertunda</button>
+          <button class="status-btn ${st === 'Belum' ? 'active-belum' : ''}" onclick="setSessionStatus(${s.id}, 'Belum')">✕ Belum</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function calculateMetrics() {
+    let selesaiHal = 0, tertundaHal = 0, belumHal = 0;
+    let selesaiSesi = 0, tertundaSesi = 0, belumSesi = 0;
+    let grp1Selesai = 0, grp1Tertunda = 0, grp1Belum = 0;
+    let grp2Selesai = 0, grp2Tertunda = 0, grp2Belum = 0;
+    let p1Selesai = 0, p1Tertunda = 0, p1Belum = 0;
+    let p2Selesai = 0, p2Tertunda = 0, p2Belum = 0;
+
+    // Track per-page status (1..600)
+    const pageStatus = new Array(601).fill("Belum");
+
+    SESSIONS.forEach(s => {
+      const st = appState.statuses[s.id] || "Belum";
+      for (let p = s.startPage; p <= s.endPage; p++) {
+        pageStatus[p] = st;
+      }
+
+      if (st === "Selesai") {
+        selesaiHal += s.pagesCount;
+        selesaiSesi++;
+        if (s.kategori === "Juz 1–15") grp1Selesai += s.pagesCount; else grp2Selesai += s.pagesCount;
+        if (s.pekan === 1) p1Selesai += s.pagesCount; else p2Selesai += s.pagesCount;
+      } else if (st === "Tertunda") {
+        tertundaHal += s.pagesCount;
+        tertundaSesi++;
+        if (s.kategori === "Juz 1–15") grp1Tertunda += s.pagesCount; else grp2Tertunda += s.pagesCount;
+        if (s.pekan === 1) p1Tertunda += s.pagesCount; else p2Tertunda += s.pagesCount;
+      } else {
+        belumHal += s.pagesCount;
+        belumSesi++;
+        if (s.kategori === "Juz 1–15") grp1Belum += s.pagesCount; else grp2Belum += s.pagesCount;
+        if (s.pekan === 1) p1Belum += s.pagesCount; else p2Belum += s.pagesCount;
+      }
+    });
+
+    const juzDetails = JUZ_INFO.map(j => {
+      const pStart = (j.juz - 1) * 20 + 1;
+      const pEnd = j.juz * 20;
+      let done = 0, delayed = 0;
+      for (let p = pStart; p <= pEnd; p++) {
+        if (pageStatus[p] === "Selesai") done++;
+        else if (pageStatus[p] === "Tertunda") delayed++;
+      }
+      let statusLabel = "Belum Dibaca";
+      let pillClass = "pill-red";
+      if (done === 20) {
+        statusLabel = "Selesai (Khatam)";
+        pillClass = "pill-green";
+      } else if (done > 0 || delayed > 0) {
+        statusLabel = delayed > 0 && done === 0 ? "Tertunda" : "Sebagian / Tertunda";
+        pillClass = "pill-yellow";
+      }
+      return {
+        ...j,
+        pStart,
+        pEnd,
+        done,
+        delayed,
+        statusLabel,
+        pillClass
+      };
+    });
+
+    const juzKhatamCount = juzDetails.filter(j => j.done === 20).length;
+
+    return {
+      selesaiHal, tertundaHal, belumHal,
+      selesaiSesi, tertundaSesi, belumSesi,
+      grp1Selesai, grp1Tertunda, grp1Belum,
+      grp2Selesai, grp2Tertunda, grp2Belum,
+      p1Selesai, p1Tertunda, p1Belum,
+      p2Selesai, p2Tertunda, p2Belum,
+      juzDetails, juzKhatamCount
+    };
+  }
+
+  function renderKPIsAndRekap(m) {
+    const pctSelesai = ((m.selesaiHal / 600) * 100).toFixed(1);
+    document.getElementById("kpiSelesaiHal").textContent = `${m.selesaiHal} Hal`;
+    document.getElementById("kpiSelesaiSub").textContent = `${m.selesaiSesi} dari 28 sesi (${pctSelesai}%)`;
+
+    document.getElementById("kpiTertundaHal").textContent = `${m.tertundaHal} Hal`;
+    document.getElementById("kpiTertundaSub").textContent = `${m.tertundaSesi} sesi perlu dituntaskan`;
+
+    document.getElementById("kpiBelumHal").textContent = `${m.belumHal} Hal`;
+    document.getElementById("kpiBelumSub").textContent = `${m.belumSesi} sesi tersisa`;
+
+    document.getElementById("kpiJuzSetara").textContent = `${(m.selesaiHal / 20).toFixed(1)} Juz`;
+    document.getElementById("kpiJuzKhatam").textContent = `${m.juzKhatamCount} Juz tuntas penuh (20 hal)`;
+
+    // Render Rekap Table
+    const tbody = document.getElementById("rekapTableBody");
+    tbody.innerHTML = "";
+    m.juzDetails.forEach(j => {
+      const pct = (j.done / 20) * 100;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>Juz ${j.juz}</strong></td>
+        <td>${j.surah}</td>
+        <td>Hal. ${j.pStart}–${j.pEnd}</td>
+        <td><strong>${j.done}</strong> / 20 hal</td>
+        <td>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" style="width:${pct}%"></div>
+          </div>
+        </td>
+        <td><span class="badge-status ${j.pillClass}">${j.statusLabel}</span></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderChartsAndReport(m) {
+    const maxH = 165;
+    const calcH = (val, maxVal) => Math.max(14, Math.round((val / maxVal) * maxH));
+
+    // Chart 1: Total 600
+    document.getElementById("cylTotalSelesaiVal").innerHTML = `${m.selesaiHal} Hal<br>(${Math.round(m.selesaiHal/6)}%)`;
+    document.getElementById("cylTotalSelesaiBar").style.height = `${calcH(m.selesaiHal, 600)}px`;
+
+    document.getElementById("cylTotalTertundaVal").innerHTML = `${m.tertundaHal} Hal<br>(${Math.round(m.tertundaHal/6)}%)`;
+    document.getElementById("cylTotalTertundaBar").style.height = `${calcH(m.tertundaHal, 600)}px`;
+
+    document.getElementById("cylTotalBelumVal").innerHTML = `${m.belumHal} Hal<br>(${Math.round(m.belumHal/6)}%)`;
+    document.getElementById("cylTotalBelumBar").style.height = `${calcH(m.belumHal, 600)}px`;
+
+    // Chart 2: Groups & Weeks (each 300)
+    document.getElementById("cylGrp1Val").innerHTML = `${m.grp1Selesai}/300<br>(${Math.round(m.grp1Selesai/3)}%)`;
+    document.getElementById("cylGrp1Bar").style.height = `${calcH(m.grp1Selesai, 300)}px`;
+
+    document.getElementById("cylGrp2Val").innerHTML = `${m.grp2Selesai}/300<br>(${Math.round(m.grp2Selesai/3)}%)`;
+    document.getElementById("cylGrp2Bar").style.height = `${calcH(m.grp2Selesai, 300)}px`;
+
+    document.getElementById("cylPekan1Val").innerHTML = `${m.p1Selesai}/300<br>(${Math.round(m.p1Selesai/3)}%)`;
+    document.getElementById("cylPekan1Bar").style.height = `${calcH(m.p1Selesai, 300)}px`;
+
+    document.getElementById("cylPekan2Val").innerHTML = `${m.p2Selesai}/300<br>(${Math.round(m.p2Selesai/3)}%)`;
+    document.getElementById("cylPekan2Bar").style.height = `${calcH(m.p2Selesai, 300)}px`;
+
+    // Report Summary Table
+    const rows = [
+      { label: "Total Keseluruhan (30 Juz)", target: 600, s: m.selesaiHal, t: m.tertundaHal, b: m.belumHal },
+      { label: "Kelompok Juz 1–15 (Ashar & Shubuh)", target: 300, s: m.grp1Selesai, t: m.grp1Tertunda, b: m.grp1Belum },
+      { label: "Kelompok Juz 16–30 (Dhuhur & Maghrib)", target: 300, s: m.grp2Selesai, t: m.grp2Tertunda, b: m.grp2Belum },
+      { label: "Capaian Pekan 1 (Hari 1–7)", target: 300, s: m.p1Selesai, t: m.p1Tertunda, b: m.p1Belum },
+      { label: "Capaian Pekan 2 (Hari 8–14)", target: 300, s: m.p2Selesai, t: m.p2Tertunda, b: m.p2Belum }
+    ];
+
+    const repBody = document.getElementById("laporanTableBody");
+    repBody.innerHTML = "";
+    rows.forEach(r => {
+      const pct = ((r.s / r.target) * 100).toFixed(1);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${r.label}</strong></td>
+        <td>${r.target} Hal</td>
+        <td style="color:var(--green); font-weight:700;">${r.s} Hal</td>
+        <td style="color:var(--yellow); font-weight:700;">${r.t} Hal</td>
+        <td style="color:var(--red); font-weight:700;">${r.b} Hal</td>
+        <td><strong>${pct}%</strong></td>
+      `;
+      repBody.appendChild(tr);
+    });
+  }
+
+  function renderAll() {
+    updateDateHeader();
+    renderSessions();
+    const metrics = calculateMetrics();
+    renderKPIsAndRekap(metrics);
+    renderChartsAndReport(metrics);
+  }
+
+  function switchTab(tabName, btnEl) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+    document.getElementById(`tab-${tabName}`).classList.add("active");
+    btnEl.classList.add("active");
+  }
+
+  // Export Data (JSON Backup)
+  function exportData() {
+    const payload = {
+      app: "Murojaah_30_Juz_2_Pekan",
+      exportedAt: new Date().toISOString(),
+      startDate: appState.startDate,
+      statuses: appState.statuses
+    };
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `Backup_Murojaah_30_Juz_${dateStamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast("File backup berhasil diunduh!");
+  }
+
+  // Import Data (JSON Restore)
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || typeof parsed !== "object" || !parsed.statuses) {
+          throw new Error("Format file tidak valid");
+        }
+
+        if (parsed.startDate && /^\d{4}-\d{2}-\d{2}$/.test(parsed.startDate)) {
+          appState.startDate = parsed.startDate;
+        }
+
+        SESSIONS.forEach(s => {
+          const val = parsed.statuses[s.id];
+          if (["Selesai", "Tertunda", "Belum"].includes(val)) {
+            appState.statuses[s.id] = val;
+          } else {
+            appState.statuses[s.id] = "Belum";
+          }
+        });
+
+        saveState();
+        renderAll();
+        showToast("Data backup berhasil dipulihkan!");
+      } catch (err) {
+        alert("Gagal mengimpor file backup. Pastikan Anda memilih file .json hasil ekspor dari aplikasi ini.");
+      } finally {
+        event.target.value = "";
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // Reset Cycle
+  function resetAllData() {
+    if (confirm("Apakah Anda yakin ingin mereset semua status sesi kembali ke 'Belum Dibaca' untuk memulai siklus baru?")) {
+      SESSIONS.forEach(s => {
+        appState.statuses[s.id] = "Belum";
+      });
+      saveState();
+      renderAll();
+      showToast("Semua sesi berhasil direset untuk siklus baru");
+    }
+  }
+
+  // Init
+  loadState();
+  renderAll();
+</script>
+</body>
+</html>
